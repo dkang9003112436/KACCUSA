@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>KACCUSA — Attendee Directory</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #F5F2EC;
+  --ink: #1A1814;
+  --ink2: #6B6760;
+  --ink3: #A8A49E;
+  --accent: #C8402A;
+  --accent2: #2A5FC8;
+  --card-bg: #FFFFFF;
+  --border: rgba(26,24,20,0.1);
+  --kaccusa: #1A3A6B;
+  --ign: #6B1A1A;
+  --other: #1A5C3A;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── HERO ── */
+.hero {
+  position: relative;
+  padding: 80px 48px 64px;
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -60px; right: -60px;
+  width: 420px; height: 420px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(200,64,42,0.06) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 20px;
+}
+.hero-eyebrow::before {
+  content: '';
+  display: block;
+  width: 24px; height: 1px;
+  background: var(--accent);
+}
+.hero h1 {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(48px, 7vw, 88px);
+  line-height: 1.0;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin-bottom: 12px;
+}
+.hero h1 em {
+  font-style: italic;
+  color: var(--accent);
+}
+.hero-sub {
+  font-size: 15px;
+  font-weight: 300;
+  color: var(--ink2);
+  margin-bottom: 40px;
+  max-width: 480px;
+  line-height: 1.65;
+}
+.hero-stats {
+  display: flex;
+  gap: 40px;
+  flex-wrap: wrap;
+}
+.stat-item { }
+.stat-n {
+  font-family: 'DM Serif Display', serif;
+  font-size: 36px;
+  line-height: 1;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+.stat-l {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink3);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.stat-divider {
+  width: 1px;
+  background: var(--border);
+  align-self: stretch;
+}
+
+/* ── CONTROLS ── */
+.controls-bar {
+  padding: 20px 48px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: var(--bg);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.search-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 220px;
+  max-width: 380px;
+}
+.search-wrap svg {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  opacity: 0.35;
+}
+.search-wrap input {
+  width: 100%;
+  padding: 10px 14px 10px 40px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.2s;
+}
+.search-wrap input:focus { border-color: var(--accent); }
+.search-wrap input::placeholder { color: var(--ink3); }
+
+.filter-group {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.pill {
+  padding: 7px 14px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  border-radius: 100px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--ink2);
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.pill:hover { background: var(--card-bg); color: var(--ink); }
+.pill.active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.pill.active-kaccusa { background: var(--kaccusa); color: #fff; border-color: var(--kaccusa); }
+.pill.active-ign { background: var(--ign); color: #fff; border-color: var(--ign); }
+.pill.active-other { background: var(--other); color: #fff; border-color: var(--other); }
+
+.result-count {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--ink3);
+  white-space: nowrap;
+}
+
+/* ── GRID ── */
+.grid-wrap {
+  padding: 32px 48px 64px;
+}
+.attendee-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.attendee-card {
+  background: var(--card-bg);
+  padding: 22px 20px;
+  cursor: pointer;
+  transition: background 0.12s;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.attendee-card:hover { background: #FAFAF8; }
+.card-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 500;
+  flex-shrink: 0;
+  letter-spacing: -0.01em;
+}
+.av-k { background: #E8EFF8; color: var(--kaccusa); }
+.av-i { background: #F8E8E8; color: var(--ign); }
+.av-o { background: #E8F4EE; color: var(--other); }
+
+.card-names { flex: 1; min-width: 0; }
+.name-kr {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.3;
+}
+.name-en {
+  font-size: 12px;
+  font-weight: 300;
+  color: var(--ink2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 2px;
+}
+.card-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.org-tag {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 4px;
+}
+.tag-kaccusa { background: #E8EFF8; color: var(--kaccusa); }
+.tag-ign { background: #F8E8E8; color: var(--ign); }
+.tag-other { background: #E8F4EE; color: var(--other); }
+.state-dot {
+  font-size: 11px;
+  color: var(--ink3);
+  font-weight: 400;
+}
+.att-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+  margin-left: auto;
+}
+.att-yes { background: #3AAD6C; }
+.att-maybe { background: #E8A030; }
+
+/* ── MODAL ── */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(26,24,20,0.55);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  opacity: 0;
+  animation: fadeIn 0.18s ease forwards;
+}
+@keyframes fadeIn { to { opacity: 1; } }
+.modal-box {
+  background: var(--bg);
+  border-radius: 16px;
+  width: 100%;
+  max-width: 420px;
+  overflow: hidden;
+  transform: translateY(12px);
+  animation: slideUp 0.2s ease forwards;
+}
+@keyframes slideUp { to { transform: translateY(0); } }
+.modal-header {
+  padding: 28px 28px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+.modal-avatar {
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+.modal-title { flex: 1; }
+.modal-name-kr {
+  font-family: 'DM Serif Display', serif;
+  font-size: 22px;
+  line-height: 1.1;
+  color: var(--ink);
+  margin-bottom: 3px;
+}
+.modal-name-en {
+  font-size: 13px;
+  font-weight: 300;
+  color: var(--ink2);
+  margin-bottom: 10px;
+}
+.modal-tags { display: flex; gap: 6px; }
+.modal-body {
+  padding: 20px 28px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.field-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+.field-label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink3);
+  min-width: 64px;
+  padding-top: 1px;
+}
+.field-val {
+  font-size: 14px;
+  color: var(--ink);
+  font-weight: 400;
+  word-break: break-all;
+}
+.field-val a { color: var(--accent2); text-decoration: none; }
+.modal-close-btn {
+  position: absolute;
+  top: 20px; right: 20px;
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+  color: var(--ink2);
+  transition: background 0.15s;
+}
+.modal-close-btn:hover { background: var(--card-bg); }
+
+/* ── EMPTY ── */
+.empty-state {
+  text-align: center;
+  padding: 80px 24px;
+  width: 100%;
+  grid-column: 1 / -1;
+  background: var(--card-bg);
+}
+.empty-state p { font-size: 15px; color: var(--ink3); }
+
+/* ── FOOTER ── */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 24px 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+footer p { font-size: 12px; color: var(--ink3); }
+
+/* ── ANIMATIONS ── */
+.attendee-card {
+  opacity: 0;
+  transform: translateY(8px);
+  animation: cardIn 0.3s ease forwards;
+}
+@keyframes cardIn {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 640px) {
+  .hero, .controls-bar, .grid-wrap, footer { padding-left: 20px; padding-right: 20px; }
+  .hero h1 { font-size: 42px; }
+  .hero-stats { gap: 24px; }
+  .stat-n { font-size: 28px; }
+  .controls-bar { gap: 8px; }
+  .result-count { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-eyebrow">April 2026 · Atlanta, Georgia</div>
+  <h1>KACCUSA<br/><em>Attendees</em></h1>
+  <p class="hero-sub">Korean American Chamber of Commerce — USA 참가자 명단. 전국에서 함께한 비즈니스 리더들을 만나보세요.</p>
+  <div class="hero-stats">
+    <div class="stat-item">
+      <div class="stat-n" id="s-total">91</div>
+      <div class="stat-l">총 참가자</div>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-item">
+      <div class="stat-n" id="s-kaccusa">—</div>
+      <div class="stat-l">KACCUSA</div>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-item">
+      <div class="stat-n" id="s-ign">—</div>
+      <div class="stat-l">IGN</div>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-item">
+      <div class="stat-n" id="s-states">—</div>
+      <div class="stat-l">참가 주(State)</div>
+    </div>
+  </div>
+</header>
+
+<!-- CONTROLS -->
+<div class="controls-bar">
+  <div class="search-wrap">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+      <circle cx="6.5" cy="6.5" r="5" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+    <input type="text" id="search" placeholder="이름, 이메일로 검색..." autocomplete="off"/>
+  </div>
+  <div class="filter-group">
+    <button class="pill active" data-org="">전체</button>
+    <button class="pill" data-org="KACCUSA">KACCUSA</button>
+    <button class="pill" data-org="IGN">IGN</button>
+    <button class="pill" data-org="OTHER">기타</button>
+  </div>
+  <div class="result-count" id="result-count"></div>
+</div>
+
+<!-- GRID -->
+<main class="grid-wrap">
+  <div class="attendee-grid" id="grid"></div>
+</main>
+
+<!-- MODAL -->
+<div id="modal-root"></div>
+
+<footer>
+  <p>KACCUSA Member Directory · April 2026</p>
+  <p id="footer-count"></p>
+</footer>
+
+<script>
+const DATA = [
+["정소희","So Hui Smith","256-651-9526","sohee.chong@gmail.com","참석","KACCUSA",""],
+["방호열","Hoyul Bang","408-747-9894","Henry.hybang@gmail.com","참석","KACCUSA",""],
+["케이 전","Kay Jun","206-898-4915","Kjun@kaccusa.us","참석","KACCUSA",""],
+["양경호","Kyoung Ho Yang","732-216-6280","kyang@kitee.org","참석","KACCUSA",""],
+["노수현","Soo Hyun Noh","267-699-6019","Snoh@tmgxglobal.com","참석","IGN","PA"],
+["최연철","Youn Cheol Choi","213-798-2626","bchoi@arcodb.com","참석","KACCUSA",""],
+["김대륭","Daeryung Kim","919-525-8715","usper4mance@gmail.com","참석","IGN","NC"],
+["최제이","Jay Choi","512-699-8191","jaychoi@missionrdy.com","참석","IGN","TX"],
+["도중훈","Joshua Do","408-529-6933","Joshua.do@kckorean.org","참석","IGN","KS"],
+["강문선","Casey Kang","832-465-1477","Casey@cmkre.com","참석","KACCUSA",""],
+["정권호","Kwon Ho Jung","201-927-3955","kwonjung@ea504.org","참석","KACCUSA",""],
+["오미자","Mi Cha Oh","510-908-1285","Ohmicha@hotmail.com","참석","KACCUSA",""],
+["이동연","Donnie Atchison","910-987-9221","Datch21@gmail.com","참석","KACCUSA",""],
+["정경진","Kyung Kenneth Chung","469-878-7348","Kenneth.chung@bpdnb.com","참석","IGN","TX"],
+["김순자","Sunja Kim","435-512-1131","konews22@gmail.com","참석","KACCUSA",""],
+["","Jacey Jetton","713-518-6063","Jacey@jettonsolutions.com","참석","IGN","TX"],
+["정원진","Chris Chong","818-922-4616","Chris@cchonglaw.com","참석","IGN","UT"],
+["이원표","Won Lee","408-600-8095","kacc.jlee@gmail.com","참석","KACCUSA",""],
+["박민규","Joseph Park","501-952-3945","iamminkyu@yahoo.com","참석","IGN","AR"],
+["김만기","Man Ki Kim","215-808-0101","skycitybiz@yahoo.com","참석","KACCUSA",""],
+["이혜원","Hyeawon Clayton","801-227-9995","hyeawon@gmail.com","참석","KACCUSA",""],
+["썬 박","Sun Park","678-200-7454","Becksunpark@gmail.com","참석","KACCUSA",""],
+["문상열","Sangyuel Moon","385-216-4772","sangyuel86@gmail.com","참석","IGN","UT"],
+["","Peter Lee","801-500-4989","peterlee@rocketmortgage.com","참석","IGN","UT"],
+["정승화","Sung Hwa Chung","201-707-3030","steve@hitronsinc.com","참석","KACCUSA",""],
+["이창헌","Chang Heon Lee","501-993-1500","Onekoreanus@gmail.com","참석","KACCUSA",""],
+["박순철","Shane Park","201-273-0957","shane.soon@gmail.com","참석","KACCUSA",""],
+["최보국","Bo Kook Choi","215-384-4001","bkny911@gmail.com","참석","KACCUSA",""],
+["노성원","Seongwon Nho","662-312-7877","seongwon.nho@gmail.com","참석","IGN","AR"],
+["김미경","Mikyong Rojas","910-670-7021","Mikyongrojas65@gmail.com","참석","KACCUSA",""],
+["신동찬","Samuel Shin","214-686-9603","sam.shin@txlegacyrealty.com","참석","IGN","TX"],
+["이만구","Mangu Lee","919-671-0224","E10009@gmail.com","참석","KACCUSA",""],
+["이경석","Matthew Lee","240-876-2865","Mlee@fastechinc.com","미정","KACCUSA",""],
+["김춘식","Frank Kim","213-272-7453","frank@koamcon.com","참석","KACCUSA",""],
+["신동준","Dong Jun Shin","205-999-5798","dj1201us1@gmail.com","참석","KACCUSA",""],
+["류민호","Min Ho Ryu","818-919-6926","m9nryu@gmail.com","참석","IGN","CA"],
+["김서영","Seo Young Kim","949-514-9799","elliekim402@gmail.com","참석","IGN","CA"],
+["김하늬","Ha Neui Kim","501-658-5234","hnkim8001@gmail.com","참석","IGN","AR"],
+["존 곽","John Kwak","470-839-5151","itmedia@kaccusa.us","참석","KACCUSA",""],
+["박연옥","Yeon Park","510-725-5167","yeonp59@gmail.com","참석","KACCUSA",""],
+["송지영","Jeeyoung Song","713-281-7850","ckckck282@gmail.com","참석","IGN","GA"],
+["지상학","Sang Hak Chi","803-995-1317","sanglucky@hotmail.com","참석","KACCUSA",""],
+["은지연","Shanon Yop","425-443-3884","Shanonyop@gmail.com","참석","KACCUSA",""],
+["남종규","Jongkyoo Nam","512-999-4442","namjongkyoo@gmail.com","참석","KACCUSA",""],
+["안미향","Catherine Wahrmund","940-595-3747","amiangs0210@gmail.com","참석","IGN","TX"],
+["김성진","James S. Kim","516-551-4706","jkim@kaccusa.us","참석","KACCUSA",""],
+["길기범","Kibum Kil","512-590-1958","txkkil@gmail.com","참석","오스틴상의","TX"],
+["전성진","Sungjin Jun","512-667-2177","info@stakaz.com","참석","오스틴상의","TX"],
+["오명규","Myoungkyu Oh","206-518-7456","davidoh.glad@gmail.com","참석","KACCUSA",""],
+["한오동","Ohdong Han","718-813-3383","topbeauty5335@gmail.com","참석","KACCUSA",""],
+["성시용","Shi Yong Sung","901-570-5358","best.ssy7@gmail.com","참석","KACCUSA",""],
+["정옥례","Okye Simon","334-447-9341","rainstate1@aol.com","참석","KACCUSA",""],
+["신동헌","Daniel Shin","214-470-9724","daniel.shin@unitedshinryu.com","참석","KACCUSA",""],
+["정상봉","Robert Choung","310-892-1692","Bobchoung@gmail.com","참석","KACCUSA",""],
+["이홍석","Ethan Lee","214-500-4731","chairman@kacchouston.org","참석","KACCUSA",""],
+["","Daniel Yoo","832-489-4787","dyoo79@gmail.com","참석","IGN","TX"],
+["최찬일","Chanil Choi","801-870-2711","jimmy.choi@bridge.financial","참석","KACCUSA",""],
+["","Paul Shin","385-439-3889","paul@tacostogether.com","참석","IGN","UT"],
+["김소연","Soyeun Kim","212-268-0232","kj@applied-computing.org","참석","IGN","CA"],
+["김영일","Young Il Kim","916-207-9643","Kimstaxes@yahoo.com","참석","KACCUSA",""],
+["비비안 권","Vivienne (Yong Lee)","832-687-3247","Vivienne@ykcreative.com","참석","IGN","TX"],
+["장수진","Soojin Jang","510-717-7751","soojin@goldbrickre.com","참석","IGN","GA"],
+["","DongHyeon Kang","678-462-8089","kevinkang8089@gmail.com","참석","IGN","GA"],
+["주낙원","Nahk Won Joo","214-600-3434","Jooeden@gmail.com","참석","IGN","TX"],
+["김은숙","Esther Morris","832-296-7664","e73mor@yahoo.com","참석","KACCUSA",""],
+["이주배","Joo Bae Lee","678-538-8266","jbcomnon@gmail.com","참석","KACCUSA",""],
+["","Dana Oh","201-257-3162","dana@goldenminds.agency","참석","IGN","TX"],
+["문 조","Jo Moon","646-248-2359","moonjo@prttour.com","참석","KACCUSA",""],
+["우준호","Andy Woo","201-469-5555","andywoo@prttour.com","참석","KACCUSA",""],
+["정승덕","Chung Seung Duk","408-892-1188","sf.mbctv@gmail.com","참석","KACCUSA",""],
+["이재순","Lee Jae Soon","408-702-8952","jaelee383@gmail.com","참석","KACCUSA",""],
+["오혜영","Hye Young Kang","949-400-7608","violet@wkbc.us","참석","KACCUSA","KOREA"],
+["박규홍","Park Kyu Hong","010-7722-0853","khpark@sittech.co.kr","참석","KACCUSA","KOREA"],
+["","Jina Kyunghee Kim","909-342-3949","Jina@theadmissionmasters.com","참석","KACCUSA","CA"],
+["","Hyunsook Seo","801-500-1109","Jamie286@gmail.com","참석","IGN","UT"],
+["","Heeduk Park","","phd@translink.kr","참석","KACCUSA","korea"],
+["조경구","Cho Kyung Gu","904-612-8688","chosamoco@yahoo.com","참석","KACCUSA","FL"],
+["노상일","Sean Roh","623-826-9378","rohsi@ngltrans.net","참석","KACCUSA",""],
+["최민정","Minjung Choi","201-708-5050","minjunghong@prttour.com","참석","KACCUSA","NY"],
+["","Elizabeth Lee","347-600-4756","elizabeth.global@prttour.com","참석","KACCUSA","NY"],
+["","Eunice Kwon","213-700-6266","Ekwon@lee-assoiciates.com","참석","KACCUSA","CA"],
+["","Ye Ram Kwak","778-896-7297","kayleekw3@gmail.com","참석","IGN",""],
+["","Young Suk Jung","501-993-9001","toaky@me.com","참석","KACCUSA",""],
+["","So Young Lim","213-735-9710","Uriagisy@gmail.com","참석","KACCUSA",""],
+["","John Choe","917-622-1738","Choejohn74@gmail.com","참석","KACCUSA",""],
+["홍성철","Sung Hong","201-960-8745","sung2019608745@gmail.com","참석","KACCUSA",""],
+["장민숙","Minsuk Jang","201-988-0046","intowebtech@gmail.com","참석","KACCUSA",""],
+["송미숙","Mi Sook Song","732-213-7361","misong0120@yahoo.com","참석","KACCUSA",""],
+["이중열","Joseph Yul Lee","310-678-5105","joseph@jamesworldwide.com","참석","KACCUSA",""],
+["김순덕","Sun Hickman","256-651-6862","Sunmorgan227@gmail.com","참석","KACCUSA",""],
+["","Brian Kim","","","참석","IGN",""],
+];
+
+function getOrg(org) {
+  if (org === 'KACCUSA') return 'KACCUSA';
+  if (org === 'IGN') return 'IGN';
+  return 'OTHER';
+}
+function initials(kr, en) {
+  if (kr && /[가-힣]/.test(kr)) return kr.replace(/\s/g,'').slice(0,2);
+  const p = en.trim().split(' ');
+  if (p.length >= 2) return (p[0][0] + p[1][0]).toUpperCase();
+  return en.slice(0,2).toUpperCase();
+}
+function avClass(org) {
+  if (org==='KACCUSA') return 'av-k';
+  if (org==='IGN') return 'av-i';
+  return 'av-o';
+}
+function tagClass(org) {
+  if (org==='KACCUSA') return 'tag-kaccusa';
+  if (org==='IGN') return 'tag-ign';
+  return 'tag-other';
+}
+function tagLabel(org) {
+  if (org==='KACCUSA') return 'KACCUSA';
+  if (org==='IGN') return 'IGN';
+  return org || '기타';
+}
+function displayName(kr, en) {
+  return kr && /[가-힣]/.test(kr) ? kr : en;
+}
+function subName(kr, en) {
+  if (kr && /[가-힣]/.test(kr)) return en;
+  return '';
+}
+
+let activeOrg = '';
+
+function updateStats() {
+  document.getElementById('s-total').textContent = DATA.length;
+  document.getElementById('s-kaccusa').textContent = DATA.filter(d=>d[5]==='KACCUSA').length;
+  document.getElementById('s-ign').textContent = DATA.filter(d=>d[5]==='IGN').length;
+  const states = new Set(DATA.map(d=>d[6]).filter(s=>s && s.length===2 && s !== 'NY'.replace('NY','')));
+  const st = new Set(DATA.map(d=>d[6]).filter(s=>s&&s.length<=6&&s.length>=2&&s!=='korea'&&s!=='KOREA'));
+  document.getElementById('s-states').textContent = st.size;
+}
+
+function render() {
+  const q = document.getElementById('search').value.toLowerCase();
+  const filtered = DATA.filter((d,i) => {
+    const orgMatch = !activeOrg || getOrg(d[5]) === activeOrg;
+    const qMatch = !q || [d[0],d[1],d[3],d[6]].some(v => v && v.toLowerCase().includes(q));
+    return orgMatch && qMatch;
+  });
+
+  document.getElementById('result-count').textContent = filtered.length + '명 표시 중';
+  document.getElementById('footer-count').textContent = 'Showing ' + filtered.length + ' of ' + DATA.length + ' attendees';
+
+  const grid = document.getElementById('grid');
+  if (!filtered.length) {
+    grid.innerHTML = '<div class="empty-state"><p>검색 결과가 없습니다.</p></div>';
+    return;
+  }
+  grid.innerHTML = filtered.map((d, i) => {
+    const kr = d[0], en = d[1], org = d[5], state = d[6], att = d[4];
+    const ini = initials(kr, en);
+    const main = displayName(kr, en);
+    const sub = subName(kr, en);
+    const idx = DATA.indexOf(d);
+    return `<div class="attendee-card" style="animation-delay:${Math.min(i*18,400)}ms" onclick="openModal(${idx})">
+      <div class="card-top">
+        <div class="avatar ${avClass(org)}">${ini}</div>
+        <div class="card-names">
+          <div class="name-kr">${main}</div>
+          ${sub ? `<div class="name-en">${sub}</div>` : ''}
+        </div>
+      </div>
+      <div class="card-meta">
+        <span class="org-tag ${tagClass(org)}">${tagLabel(org)}</span>
+        ${state ? `<span class="state-dot">${state.toUpperCase()}</span>` : ''}
+        <span class="att-dot ${att==='참석'?'att-yes':'att-maybe'}" title="${att}"></span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openModal(idx) {
+  const d = DATA[idx];
+  const kr = d[0], en = d[1], phone = d[2], email = d[3], att = d[4], org = d[5], state = d[6];
+  const main = displayName(kr, en);
+  const sub = subName(kr, en);
+  const ini = initials(kr, en);
+  document.getElementById('modal-root').innerHTML = `
+    <div class="modal-backdrop" onclick="closeModal(event)">
+      <div class="modal-box" onclick="event.stopPropagation()" style="position:relative">
+        <button class="modal-close-btn" onclick="closeModal()">✕</button>
+        <div class="modal-header">
+          <div class="modal-avatar ${avClass(org)}">${ini}</div>
+          <div class="modal-title">
+            <div class="modal-name-kr">${main}</div>
+            ${sub ? `<div class="modal-name-en">${sub}</div>` : '<div style="height:6px"></div>'}
+            <div class="modal-tags">
+              <span class="org-tag ${tagClass(org)}">${tagLabel(org)}</span>
+              ${state ? `<span class="org-tag" style="background:#F5F2EC;color:var(--ink2)">${state.toUpperCase()}</span>` : ''}
+              <span class="org-tag" style="background:${att==='참석'?'#E0F4EB':'#FFF3E0'};color:${att==='참석'?'#1A6B3A':'#A06010'}">${att}</span>
+            </div>
+          </div>
+        </div>
+        <div class="modal-body">
+          ${phone ? `<div class="field-row"><span class="field-label">전화</span><span class="field-val">${phone}</span></div>` : ''}
+          ${email ? `<div class="field-row"><span class="field-label">이메일</span><span class="field-val"><a href="mailto:${email}">${email}</a></span></div>` : ''}
+          <div class="field-row"><span class="field-label">소속</span><span class="field-val">${org||'—'}</span></div>
+          ${state ? `<div class="field-row"><span class="field-label">거주지</span><span class="field-val">${state.toUpperCase()}</span></div>` : ''}
+        </div>
+      </div>
+    </div>`;
+}
+function closeModal(e) {
+  if (!e || e.target.classList.contains('modal-backdrop')) {
+    document.getElementById('modal-root').innerHTML = '';
+  }
+}
+
+document.getElementById('search').addEventListener('input', render);
+document.querySelectorAll('.pill').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.pill').forEach(b => b.className = 'pill');
+    const org = btn.dataset.org;
+    activeOrg = org;
+    if (!org) btn.classList.add('active');
+    else if (org==='KACCUSA') btn.classList.add('active-kaccusa');
+    else if (org==='IGN') btn.classList.add('active-ign');
+    else btn.classList.add('active-other');
+    render();
+  });
+});
+
+updateStats();
+render();
+</script>
+</body>
+</html>
